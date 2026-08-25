@@ -1,26 +1,80 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  /* Surfaces */
+  --color-canvas: #f4f5fb;
+  --color-surface: #ffffff;
+  --color-sidebar: #ffffff;
+
+  /* Ink */
+  --color-ink: #16172e;
+  --color-ink-muted: #8a90a8;
+  --color-border: #edeef5;
+
+  /* Brand */
+  --color-primary: #6d5dfb;
+  --color-primary-foreground: #ffffff;
+  --color-primary-soft: #efecff;
+
+  /* Status */
+  --color-up: #17b26a;
+  --color-up-soft: #e7f7ef;
+  --color-down: #f04438;
+  --color-down-soft: #fdeceb;
+
+  /* Type */
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+
+  /* Radius */
+  --radius-card: 1.5rem;
+
+  /* Shadows */
+  --shadow-card: 0 6px 28px rgba(20, 21, 43, 0.05);
+  --shadow-soft: 0 2px 10px rgba(20, 21, 43, 0.04);
+  --shadow-pop: 0 12px 32px rgba(20, 21, 43, 0.12);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  height: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Tabular figures for prices / stats so digits don't jitter */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* Quiet, hidden scrollbar for the horizontal card rail */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Visible keyboard focus everywhere (quality floor) */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
 }
