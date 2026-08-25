@@ -1,4 +1,9 @@
-import type { CompanyProfile, MarketDataProvider, Quote } from "./types";
+import type {
+  CompanyProfile,
+  MarketDataProvider,
+  Quote,
+  SymbolMatch,
+} from "./types";
 
 /**
  * Finnhub market-data provider (https://finnhub.io).
@@ -18,6 +23,9 @@ const REVALIDATE_SECONDS = 15;
 
 /** Company profiles change rarely, so cache them for a day. */
 const PROFILE_REVALIDATE_SECONDS = 60 * 60 * 24;
+
+/** Search results are stable enough to cache for an hour (per query string). */
+const SEARCH_REVALIDATE_SECONDS = 60 * 60;
 
 /** Raw shape returned by Finnhub's /quote endpoint. */
 interface FinnhubQuote {
@@ -40,6 +48,18 @@ interface FinnhubProfile {
   finnhubIndustry?: string;
   marketCapitalization?: number; // in millions USD
   weburl?: string;
+}
+
+/** Raw shapes returned by Finnhub's /search endpoint. */
+interface FinnhubSearchResult {
+  description?: string;
+  displaySymbol?: string;
+  symbol?: string;
+  type?: string;
+}
+interface FinnhubSearchResponse {
+  count?: number;
+  result?: FinnhubSearchResult[];
 }
 
 function requireApiKey(): string {
@@ -145,3 +165,43 @@ export const finnhubProvider: MarketDataProvider = {
   getQuote,
   getQuotes,
 };
+
+/**
+ * Search symbols/companies by free-text query (ticker or name), for the search
+ * autocomplete. Returns up to 8 matches, preferring primary US listings.
+ * Throws on transport/auth errors.
+ */
+export async function getSymbolSearch(query: string): Promise<SymbolMatch[]> {
+  const token = requireApiKey();
+
+  const res = await fetch(
+    `${BASE_URL}/search?q=${encodeURIComponent(query)}`,
+    {
+      headers: { "X-Finnhub-Token": token },
+      next: { revalidate: SEARCH_REVALIDATE_SECONDS },
+    },
+  );
+
+  if (!res.ok) {
+    throw new Error(`Finnhub search returned ${res.status} for "${query}"`);
+  }
+
+  const data = (await res.json()) as FinnhubSearchResponse;
+
+  const all: SymbolMatch[] = (data.result ?? [])
+    .filter((r) => Boolean(r.symbol))
+    .map((r) => ({
+      symbol: (r.symbol as string).toUpperCase(),
+      displaySymbol: (r.displaySymbol ?? r.symbol) as string,
+      description: r.description ?? "",
+      type: r.type ?? "",
+    }));
+
+  // Prefer plain US tickers; dotted symbols are usually foreign/class-share
+  // listings that add noise. Fall back to the raw list if filtering empties it,
+  // so a valid query never shows an empty dropdown.
+  const usListings = all.filter((r) => !r.symbol.includes("."));
+  const preferred = usListings.length > 0 ? usListings : all;
+
+  return preferred.slice(0, 8);
+}

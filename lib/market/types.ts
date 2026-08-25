@@ -65,6 +65,18 @@ export interface CompanyProfile {
   weburl: string;
 }
 
+/** A single autocomplete match from a symbol search. */
+export interface SymbolMatch {
+  /** Canonical symbol used for lookups and routing, e.g. "AAPL". */
+  symbol: string;
+  /** Symbol as the provider displays it (usually the same as `symbol`). */
+  displaySymbol: string;
+  /** Company/instrument description, e.g. "APPLE INC". */
+  description: string;
+  /** Instrument type, e.g. "Common Stock", "ETP". */
+  type: string;
+}
+
 /** A market-data source. Implementations live in sibling files (e.g. finnhub.ts). */
 export interface MarketDataProvider {
   /** Human-readable provider id, e.g. "finnhub". */

@@ -5,7 +5,7 @@
  * Pricing + fundamentals come from Finnhub; historical candles come from Yahoo
  * Finance (keyless, best-effort). See the sibling files for the specifics.
  */
-import { finnhubProvider, getProfile as finnhubGetProfile } from "./finnhub";
+import { finnhubProvider, getProfile as finnhubGetProfile, getSymbolSearch as finnhubGetSymbolSearch } from "./finnhub";
 import { getPriceHistory as yahooGetPriceHistory } from "./yahoo";
 import type { MarketDataProvider } from "./types";
 
@@ -14,6 +14,7 @@ export type {
   Candle,
   PriceHistory,
   CompanyProfile,
+  SymbolMatch,
   MarketDataProvider,
 } from "./types";
 
@@ -38,4 +39,9 @@ export function getProfile(symbol: string) {
 /** Daily price history + summary stats — from Yahoo Finance (keyless, best-effort). */
 export function getPriceHistory(symbol: string, range?: string, interval?: string) {
   return yahooGetPriceHistory(symbol, range, interval);
+}
+
+/** Symbol/company search for the autocomplete — from Finnhub. */
+export function getSymbolSearch(query: string) {
+  return finnhubGetSymbolSearch(query);
 }
