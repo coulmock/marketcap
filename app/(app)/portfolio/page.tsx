@@ -1,10 +1,27 @@
 import { PortfolioValueCard } from "@/components/dashboard/PortfolioValueCard";
 import { StatisticsCard } from "@/components/dashboard/StatisticsCard";
+import { ProGate } from "@/components/layout/ProGate";
 import { StockLogo } from "@/components/ui/StockLogo";
+import { createClient } from "@/lib/supabase/server";
 import { formatCurrency } from "@/lib/format";
 import { summaryStocks } from "@/lib/mock-data";
+import { isProUser } from "@/lib/subscription";
 
-export default function PortfolioPage() {
+export default async function PortfolioPage() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!isProUser(user)) {
+    return (
+      <ProGate
+        feature="Portfolio"
+        description="Suis l'allocation, la performance et la valeur détaillée de ton portefeuille avec MarketCap Pro."
+      />
+    );
+  }
+
   // Allocation is derived from each position's current value (StockSummary.value).
   const total = summaryStocks.reduce((sum, s) => sum + s.value, 0);
   const allocation = summaryStocks

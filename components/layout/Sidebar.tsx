@@ -23,13 +23,15 @@ interface NavEntry {
   label: string;
   icon: LucideIcon;
   href: string;
+  /** Gated behind MarketCap Pro (shows a badge; page renders an upgrade lock). */
+  pro?: boolean;
 }
 
 const mainNav: NavEntry[] = [
   { label: "Overview", icon: LayoutDashboard, href: "/" },
   { label: "My Stock", icon: CandlestickChart, href: "/my-stock" },
-  { label: "Portfolio", icon: Wallet, href: "/portfolio" },
-  { label: "Analytics", icon: BarChart3, href: "/analytics" },
+  { label: "Portfolio", icon: Wallet, href: "/portfolio", pro: true },
+  { label: "Analytics", icon: BarChart3, href: "/analytics", pro: true },
   { label: "Community", icon: Users, href: "/community" },
   { label: "Account", icon: UserRound, href: "/account" },
 ];
@@ -44,6 +46,7 @@ function NavItem({
   label,
   icon: Icon,
   href,
+  pro,
   active,
 }: NavEntry & { active: boolean }) {
   return (
@@ -57,7 +60,12 @@ function NavItem({
       }`}
     >
       <Icon size={19} strokeWidth={2} />
-      {label}
+      <span className="flex-1">{label}</span>
+      {pro && (
+        <span className="rounded-md bg-primary px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary-foreground">
+          Pro
+        </span>
+      )}
     </Link>
   );
 }
@@ -105,12 +113,12 @@ export function Sidebar() {
         <p className="mt-1 text-xs leading-relaxed text-white/70">
           Real-time quotes, price alerts &amp; unlimited watchlists.
         </p>
-        <button
-          type="button"
-          className="mt-3 inline-flex items-center gap-1 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-primary"
+        <Link
+          href="/upgrade"
+          className="mt-3 inline-flex items-center gap-1 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-primary transition-opacity hover:opacity-90"
         >
           Upgrade <ArrowRight size={13} />
-        </button>
+        </Link>
       </div>
     </aside>
   );

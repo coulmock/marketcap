@@ -1,7 +1,24 @@
 import { BarChart3 } from "lucide-react";
 import { ComingSoon } from "@/components/layout/ComingSoon";
+import { ProGate } from "@/components/layout/ProGate";
+import { createClient } from "@/lib/supabase/server";
+import { isProUser } from "@/lib/subscription";
 
-export default function AnalyticsPage() {
+export default async function AnalyticsPage() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!isProUser(user)) {
+    return (
+      <ProGate
+        feature="Analytics"
+        description="Analyse de performance, répartition sectorielle et métriques de risque de ton portefeuille — disponibles avec MarketCap Pro."
+      />
+    );
+  }
+
   return (
     <ComingSoon
       icon={BarChart3}

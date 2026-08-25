@@ -4,6 +4,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { PriceAreaChart } from "@/components/charts/PriceAreaChart";
 import { ChangeBadge } from "@/components/ui/ChangeBadge";
 import { CompanyLogo } from "@/components/ui/CompanyLogo";
+import { getViewer } from "@/lib/auth";
 import { formatCompact, formatCurrency } from "@/lib/format";
 import { getPriceHistory, getProfile, getQuote } from "@/lib/market";
 
@@ -15,9 +16,10 @@ export default async function StockPage({
   const { symbol: raw } = await params;
   const symbol = decodeURIComponent(raw).trim().toUpperCase();
 
-  // Fetch price, profile and history in parallel. Quote/profile throw on unknown
-  // symbols (caught → null); history is best-effort and never throws.
-  const [quote, profile, history] = await Promise.all([
+  // Fetch viewer + price, profile and history in parallel. Quote/profile throw
+  // on unknown symbols (caught → null); history is best-effort and never throws.
+  const [viewer, quote, profile, history] = await Promise.all([
+    getViewer(),
     getQuote(symbol).catch(() => null),
     getProfile(symbol).catch(() => null),
     getPriceHistory(symbol),
@@ -26,7 +28,7 @@ export default async function StockPage({
   // If neither price nor profile resolved, treat it as an unknown ticker.
   if (!symbol || (!quote && !profile)) {
     return (
-      <AppShell>
+      <AppShell viewer={viewer}>
         <UnknownSymbol symbol={symbol || "—"} />
       </AppShell>
     );
@@ -39,7 +41,7 @@ export default async function StockPage({
   const changePercent = quote?.changePercent ?? 0;
 
   return (
-    <AppShell>
+    <AppShell viewer={viewer}>
       <div className="mx-auto flex max-w-5xl flex-col gap-6">
         <Link
           href="/"

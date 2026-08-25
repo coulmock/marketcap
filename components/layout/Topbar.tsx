@@ -1,9 +1,12 @@
 "use client";
 
-import { Bell, ChevronDown, Loader2, Search } from "lucide-react";
+import { Bell, Loader2, Search } from "lucide-react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import type { Viewer } from "@/lib/auth";
 import { Logo } from "./Logo";
+import { UserMenu } from "./UserMenu";
 import { StockLogo } from "@/components/ui/StockLogo";
 
 interface SymbolMatch {
@@ -18,12 +21,13 @@ const RESULT_ACCENT = "#8a90a8";
 
 /** Heading shown per route, mirroring the sidebar destinations. */
 const PAGE_META: Record<string, { title: string; subtitle: string }> = {
-  "/": { title: "Overview", subtitle: "Welcome back — here's your portfolio today." },
+  "/": { title: "Overview", subtitle: "Live markets at a glance." },
   "/my-stock": { title: "My Stock", subtitle: "Your positions and watchlist." },
   "/portfolio": { title: "Portfolio", subtitle: "Allocation and performance." },
   "/analytics": { title: "Analytics", subtitle: "Deeper insight into your portfolio." },
   "/community": { title: "Community", subtitle: "Ideas and discussion from investors." },
   "/account": { title: "Account", subtitle: "Your profile and settings." },
+  "/upgrade": { title: "MarketCap Pro", subtitle: "Unlock every feature." },
   "/communication": { title: "Communication", subtitle: "Messages and alerts." },
   "/affiliates": { title: "Affiliates", subtitle: "Refer friends and earn." },
   "/marketing": { title: "Marketing", subtitle: "Campaigns and growth." },
@@ -36,7 +40,7 @@ function getPageMeta(pathname: string) {
   return null;
 }
 
-export function Topbar() {
+export function Topbar({ viewer }: { viewer?: Viewer | null }) {
   const router = useRouter();
   const pathname = usePathname();
   const pageMeta = getPageMeta(pathname);
@@ -230,19 +234,30 @@ export function Topbar() {
         <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-down ring-2 ring-surface" />
       </button>
 
-      <button
-        type="button"
-        className="flex shrink-0 items-center gap-2 rounded-xl border border-border bg-surface py-1.5 pl-1.5 pr-2 sm:pr-3"
-      >
-        <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary-soft text-sm font-bold text-primary">
-          JD
-        </span>
-        <span className="hidden text-left sm:block">
-          <span className="block text-sm font-semibold leading-tight">Jordan Diaz</span>
-          <span className="block text-xs leading-tight text-ink-muted">Investor</span>
-        </span>
-        <ChevronDown size={15} className="hidden text-ink-muted sm:block" />
-      </button>
+      {/* Auth-aware account area:
+          undefined → unknown (loading fallback), show a neutral placeholder;
+          null      → signed out, offer login / signup;
+          Viewer    → signed in, show the account menu with sign-out. */}
+      {viewer === undefined ? (
+        <div className="h-11 w-11 shrink-0 animate-pulse rounded-xl bg-border" />
+      ) : viewer ? (
+        <UserMenu viewer={viewer} />
+      ) : (
+        <div className="flex shrink-0 items-center gap-3">
+          <Link
+            href="/signup"
+            className="hidden text-sm font-medium text-ink-muted transition-colors hover:text-ink sm:inline"
+          >
+            S&apos;inscrire
+          </Link>
+          <Link
+            href="/login"
+            className="rounded-xl border border-border bg-surface px-4 py-2 text-sm font-semibold transition-colors hover:bg-canvas"
+          >
+            Connexion
+          </Link>
+        </div>
+      )}
     </header>
   );
 }

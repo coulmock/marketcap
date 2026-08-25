@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/layout/AppShell";
+import { getViewer } from "@/lib/auth";
 
 /**
  * Shared chrome for every authenticated app page. Rendering AppShell here (rather
@@ -8,6 +9,7 @@ import { AppShell } from "@/components/layout/AppShell";
  *
  * Auth pages (/login, /signup) live outside this group and get no shell.
  */
-export default function AppLayout({ children }: { children: ReactNode }) {
-  return <AppShell>{children}</AppShell>;
+export default async function AppLayout({ children }: { children: ReactNode }) {
+  const viewer = await getViewer();
+  return <AppShell viewer={viewer}>{children}</AppShell>;
 }
