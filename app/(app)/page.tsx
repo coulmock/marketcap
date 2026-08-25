@@ -1,4 +1,3 @@
-import { AppShell } from "@/components/layout/AppShell";
 import { HoldingsTable } from "@/components/dashboard/HoldingsTable";
 import { LiveQuotesProvider } from "@/components/dashboard/LiveQuotesProvider";
 import { PortfolioValueCard } from "@/components/dashboard/PortfolioValueCard";
@@ -18,26 +17,24 @@ export default async function Home() {
   const initialQuotes = await getQuotes(SYMBOLS);
 
   return (
-    <AppShell>
-      <LiveQuotesProvider symbols={SYMBOLS} initialQuotes={initialQuotes}>
-        <div className="mx-auto flex max-w-6xl flex-col gap-6">
-          {/* Stock summary rail */}
-          <div className="flex gap-4 overflow-x-auto pb-1 no-scrollbar">
-            {summaryStocks.map((stock) => (
-              <StockSummaryCard key={stock.symbol} stock={stock} />
-            ))}
-          </div>
-
-          {/* Portfolio value + statistics */}
-          <div className="grid gap-6 lg:grid-cols-2">
-            <PortfolioValueCard />
-            <StatisticsCard />
-          </div>
-
-          {/* Holdings */}
-          <HoldingsTable />
+    <LiveQuotesProvider symbols={SYMBOLS} initialQuotes={initialQuotes}>
+      <div className="mx-auto flex max-w-6xl flex-col gap-6">
+        {/* Stock summary rail */}
+        <div className="flex gap-4 overflow-x-auto pb-1 no-scrollbar">
+          {summaryStocks.map((stock) => (
+            <StockSummaryCard key={stock.symbol} stock={stock} />
+          ))}
         </div>
-      </LiveQuotesProvider>
-    </AppShell>
+
+        {/* Portfolio value + statistics */}
+        <div className="grid gap-6 lg:grid-cols-2">
+          <PortfolioValueCard />
+          <StatisticsCard />
+        </div>
+
+        {/* Holdings */}
+        <HoldingsTable />
+      </div>
+    </LiveQuotesProvider>
   );
 }

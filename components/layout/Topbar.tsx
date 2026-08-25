@@ -1,7 +1,7 @@
 "use client";
 
 import { Bell, ChevronDown, Loader2, Search } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "./Logo";
 import { StockLogo } from "@/components/ui/StockLogo";
@@ -16,8 +16,30 @@ interface SymbolMatch {
 /** Neutral chip colour for search results (we don't have brand colours here). */
 const RESULT_ACCENT = "#8a90a8";
 
+/** Heading shown per route, mirroring the sidebar destinations. */
+const PAGE_META: Record<string, { title: string; subtitle: string }> = {
+  "/": { title: "Overview", subtitle: "Welcome back — here's your portfolio today." },
+  "/my-stock": { title: "My Stock", subtitle: "Your positions and watchlist." },
+  "/portfolio": { title: "Portfolio", subtitle: "Allocation and performance." },
+  "/analytics": { title: "Analytics", subtitle: "Deeper insight into your portfolio." },
+  "/community": { title: "Community", subtitle: "Ideas and discussion from investors." },
+  "/account": { title: "Account", subtitle: "Your profile and settings." },
+  "/communication": { title: "Communication", subtitle: "Messages and alerts." },
+  "/affiliates": { title: "Affiliates", subtitle: "Refer friends and earn." },
+  "/marketing": { title: "Marketing", subtitle: "Campaigns and growth." },
+};
+
+function getPageMeta(pathname: string) {
+  if (PAGE_META[pathname]) return PAGE_META[pathname];
+  if (pathname.startsWith("/stock/"))
+    return { title: "Stock detail", subtitle: "Live quote & fundamentals." };
+  return null;
+}
+
 export function Topbar() {
   const router = useRouter();
+  const pathname = usePathname();
+  const pageMeta = getPageMeta(pathname);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SymbolMatch[]>([]);
   const [loading, setLoading] = useState(false);
@@ -117,11 +139,13 @@ export function Topbar() {
         <Logo showWordmark={false} />
       </div>
 
-      {/* Page heading on larger screens */}
-      <div className="hidden md:block">
-        <h1 className="text-lg font-bold tracking-tight">Overview</h1>
-        <p className="text-xs text-ink-muted">Welcome back — here&apos;s your portfolio today.</p>
-      </div>
+      {/* Page heading on larger screens (derived from the current route) */}
+      {pageMeta && (
+        <div className="hidden md:block">
+          <h1 className="text-lg font-bold tracking-tight">{pageMeta.title}</h1>
+          <p className="text-xs text-ink-muted">{pageMeta.subtitle}</p>
+        </div>
+      )}
 
       {/* Search with live autocomplete */}
       <div ref={containerRef} className="relative ml-auto w-full max-w-xs">

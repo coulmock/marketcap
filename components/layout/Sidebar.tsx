@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Logo } from "./Logo";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   ArrowRight,
   BarChart3,
@@ -17,37 +17,38 @@ import {
   Wallet,
   type LucideIcon,
 } from "lucide-react";
+import { Logo } from "./Logo";
 
-const mainNav: { label: string; icon: LucideIcon }[] = [
-  { label: "Overview", icon: LayoutDashboard },
-  { label: "My Stock", icon: CandlestickChart },
-  { label: "Portfolio", icon: Wallet },
-  { label: "Analytics", icon: BarChart3 },
-  { label: "Community", icon: Users },
-  { label: "Account", icon: UserRound },
+interface NavEntry {
+  label: string;
+  icon: LucideIcon;
+  href: string;
+}
+
+const mainNav: NavEntry[] = [
+  { label: "Overview", icon: LayoutDashboard, href: "/" },
+  { label: "My Stock", icon: CandlestickChart, href: "/my-stock" },
+  { label: "Portfolio", icon: Wallet, href: "/portfolio" },
+  { label: "Analytics", icon: BarChart3, href: "/analytics" },
+  { label: "Community", icon: Users, href: "/community" },
+  { label: "Account", icon: UserRound, href: "/account" },
 ];
 
-const fileNav: { label: string; icon: LucideIcon }[] = [
-  { label: "Communication", icon: MessageSquareText },
-  { label: "Affiliates", icon: Share2 },
-  { label: "Marketing", icon: Megaphone },
+const fileNav: NavEntry[] = [
+  { label: "Communication", icon: MessageSquareText, href: "/communication" },
+  { label: "Affiliates", icon: Share2, href: "/affiliates" },
+  { label: "Marketing", icon: Megaphone, href: "/marketing" },
 ];
 
 function NavItem({
   label,
   icon: Icon,
+  href,
   active,
-  onClick,
-}: {
-  label: string;
-  icon: LucideIcon;
-  active: boolean;
-  onClick: () => void;
-}) {
+}: NavEntry & { active: boolean }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
+    <Link
+      href={href}
       aria-current={active ? "page" : undefined}
       className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
         active
@@ -57,12 +58,16 @@ function NavItem({
     >
       <Icon size={19} strokeWidth={2} />
       {label}
-    </button>
+    </Link>
   );
 }
 
 export function Sidebar() {
-  const [active, setActive] = useState("Overview");
+  const pathname = usePathname();
+  // "/" matches the dashboard exactly; other entries match their subtree so
+  // nested routes keep the parent item highlighted.
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
     <aside className="hidden w-64 shrink-0 flex-col gap-7 border-r border-border bg-sidebar px-5 py-6 lg:flex">
@@ -70,12 +75,7 @@ export function Sidebar() {
 
       <nav className="flex flex-col gap-1">
         {mainNav.map((item) => (
-          <NavItem
-            key={item.label}
-            {...item}
-            active={active === item.label}
-            onClick={() => setActive(item.label)}
-          />
+          <NavItem key={item.label} {...item} active={isActive(item.href)} />
         ))}
       </nav>
 
@@ -93,12 +93,7 @@ export function Sidebar() {
           </button>
         </div>
         {fileNav.map((item) => (
-          <NavItem
-            key={item.label}
-            {...item}
-            active={active === item.label}
-            onClick={() => setActive(item.label)}
-          />
+          <NavItem key={item.label} {...item} active={isActive(item.href)} />
         ))}
       </div>
 
