@@ -1,14 +1,17 @@
 import type { User } from "@supabase/supabase-js";
+import { createClient } from "@/lib/supabase/server";
 
-/**
- * Whether the given user is entitled to Pro features (Analytics, Portfolio, …).
- *
- * TODO(stripe): once Stripe billing is wired up, drive this from the real
- * subscription state — a Stripe webhook writes the active plan to a `profiles`
- * row (or a custom JWT claim) and we read it here. Until then the source of
- * truth is a `plan: "pro"` flag on the user's app_metadata, which nothing sets
- * yet — so every signed-in user is treated as free.
- */
-export function isProUser(user: User | null): boolean {
-  return user?.app_metadata?.plan === "pro";
+const PRO_STATUSES = new Set(["active", "trialing"]);
+
+/** Checks the subscription record written by verified Stripe webhooks. */
+export async function hasProAccess(user: User | null): Promise<boolean> {
+  if (!user) return false;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("subscriptions")
+    .select("status")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (error || !data) return false;
+  return PRO_STATUSES.has(data.status);
 }

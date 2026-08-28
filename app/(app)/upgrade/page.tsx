@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Check, Sparkles } from "lucide-react";
 import { getViewer } from "@/lib/auth";
+import { CheckoutButton } from "./CheckoutButton";
+import { BillingPortalButton } from "./BillingPortalButton";
 
 const BENEFITS = [
   "Cotations en temps réel, sans délai",
@@ -45,18 +47,16 @@ export default async function UpgradePage() {
           </ul>
 
           {viewer ? (
-            <>
-              <button
-                type="button"
-                disabled
-                className="mt-8 w-full cursor-not-allowed rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground opacity-60"
-              >
-                Paiement sécurisé — bientôt via Stripe
-              </button>
-              <p className="mt-3 text-center text-xs text-ink-muted">
-                Le paiement par carte sera activé prochainement.
-              </p>
-            </>
+            viewer.isPro ? (
+              <>
+                <p className="mt-8 text-center text-sm font-semibold text-up">Ton abonnement Pro est actif.</p>
+                <BillingPortalButton />
+              </>
+            ) : (
+              <>
+              <CheckoutButton />
+              </>
+            )
           ) : (
             <>
               <Link

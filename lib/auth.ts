@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { isProUser } from "@/lib/subscription";
+import { hasProAccess } from "@/lib/subscription";
 
 /**
  * The signed-in user as the UI chrome needs it. Kept deliberately small and
@@ -25,6 +25,6 @@ export async function getViewer(): Promise<Viewer | null> {
 
   return {
     email: user.email ?? "",
-    isPro: isProUser(user),
+    isPro: await hasProAccess(user),
   };
 }

@@ -5,7 +5,7 @@ import { StockLogo } from "@/components/ui/StockLogo";
 import { createClient } from "@/lib/supabase/server";
 import { formatCurrency } from "@/lib/format";
 import { summaryStocks } from "@/lib/mock-data";
-import { isProUser } from "@/lib/subscription";
+import { hasProAccess } from "@/lib/subscription";
 
 export default async function PortfolioPage() {
   const supabase = await createClient();
@@ -13,7 +13,7 @@ export default async function PortfolioPage() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!isProUser(user)) {
+  if (!(await hasProAccess(user))) {
     return (
       <ProGate
         feature="Portfolio"
